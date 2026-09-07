@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청약 가점 계산기 · 특별공급 소득 확인 | 집 찾는 소라게</title>
+<meta name="description" content="무주택기간·부양가족·청약통장 가입기간을 넣으면 84점 만점 청약 가점이 바로 나옵니다. 특별공급 소득 기준도 함께 확인하세요.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --ink:#11201C;
+  --ink-2:#3E4F49;
+  --ink-3:#7B8A84;
+  --line:#D9E0DC;
+  --paper:#F0F2EF;
+  --card:#FFFFFF;
+  --brand:#1B5E4B;
+  --brand-soft:#E3EFE9;
+  --brass:#9A7328;
+  --warn:#8A3A2C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+  background:var(--paper);color:var(--ink);
+  line-height:1.68;font-size:16px;padding:0 0 72px;
+}
+.wrap{max-width:580px;margin:0 auto;padding:0 18px}
+
+header{padding:36px 0 8px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.32}
+.sub{margin-top:10px;color:var(--ink-2);font-size:14.5px}
+.asof{margin-top:14px;font-size:12.5px;color:var(--ink-3)}
+
+.tabs{display:flex;gap:6px;background:#E1E6E2;padding:4px;border-radius:12px;margin:22px 0 16px}
+.tabs button{
+  flex:1;border:0;background:transparent;padding:12px 4px;border-radius:9px;
+  font-family:inherit;font-size:14.5px;font-weight:700;color:var(--ink-3);cursor:pointer;
+  transition:background .16s,color .16s;
+}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(17,32,28,.12)}
+.tabs button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-bottom:16px}
+.card h2{font-size:17px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.card .hint{font-size:13.5px;color:var(--ink-3);margin-bottom:18px}
+
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:14.5px;font-weight:600;margin-bottom:7px}
+label .note{font-weight:400;color:var(--ink-3);font-size:13px;margin-left:5px}
+select,input[type=number]{
+  width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;
+  font-family:inherit;font-size:15.5px;color:var(--ink);background:var(--card);
+  appearance:none;
+}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' fill='none' stroke='%237B8A84' stroke-width='2'/></svg>");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+select:focus,input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+
+.score{background:var(--brand);color:#fff;border-radius:14px;padding:24px 20px;margin-bottom:16px}
+.score .total{font-size:15px;opacity:.82;margin-bottom:2px}
+.score .num{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.score .num span{font-size:20px;font-weight:600;opacity:.7;margin-left:3px}
+.breakdown{margin-top:18px;border-top:1px solid rgba(255,255,255,.22);padding-top:14px}
+.brow{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+.brow span:last-child{font-weight:700}
+
+.verdict{border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid var(--line);background:var(--card)}
+.verdict .vline{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.verdict .vline:last-child{border-bottom:0}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.ok{background:var(--brand-soft);color:var(--brand)}
+.no{background:#F5E6E3;color:var(--warn)}
+.limit{font-size:12.5px;color:var(--ink-3);display:block;font-weight:400}
+
+.guide{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-bottom:16px}
+.guide h3{font-size:15.5px;font-weight:700;margin:20px 0 8px}
+.guide h3:first-child{margin-top:0}
+.guide p{font-size:14.5px;color:var(--ink-2);margin-bottom:10px}
+.guide ul{margin:0 0 10px 18px}
+.guide li{font-size:14.5px;color:var(--ink-2);margin-bottom:5px}
+.guide table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:14px}
+.guide th,.guide td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.guide th{font-weight:700;color:var(--ink);background:#F6F8F6}
+.guide td:last-child,.guide th:last-child{text-align:right}
+
+.cta{background:var(--brand);border-radius:14px;padding:24px 20px;text-align:center;color:#fff}
+.cta p{font-size:15px;margin-bottom:16px;opacity:.9}
+.cta a{
+  display:block;background:#fff;color:var(--brand);text-decoration:none;
+  padding:15px;border-radius:11px;font-size:18px;font-weight:800;letter-spacing:-.01em;
+}
+.cta a:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+footer{margin-top:22px;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>청약 가점 계산기</h1>
+  <p class="sub">무주택기간과 부양가족, 통장 가입기간을 고르면 84점 만점 기준 점수가 바로 나옵니다. 특별공급 소득 기준도 함께 확인할 수 있습니다.</p>
+  <p class="asof">2026년 9월 기준 · 소득 기준은 통계청 발표에 따라 매년 3월경 갱신됩니다</p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="tab-a" aria-selected="true" aria-controls="panel-a">가점 계산</button>
+  <button role="tab" id="tab-b" aria-selected="false" aria-controls="panel-b">특별공급 소득</button>
+</div>
+
+<!-- 가점 계산 -->
+<section id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+
+  <div class="score">
+    <div class="total">내 청약 가점</div>
+    <div class="num" id="total">0<span>/ 84점</span></div>
+    <div class="breakdown">
+      <div class="brow"><span>무주택기간</span><span id="s1">0점</span></div>
+      <div class="brow"><span>부양가족수</span><span id="s2">0점</span></div>
+      <div class="brow"><span>청약통장 가입기간</span><span id="s3">0점</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>항목을 골라주세요</h2>
+    <p class="hint">고르는 즉시 위 점수가 바뀝니다.</p>
+
+    <div class="field">
+      <label for="f1">무주택기간 <span class="note">최대 32점</span></label>
+      <select id="f1"></select>
+    </div>
+
+    <div class="field">
+      <label for="f2">부양가족수 <span class="note">본인 제외, 최대 35점</span></label>
+      <select id="f2"></select>
+    </div>
+
+    <div class="field">
+      <label for="f3">청약통장 가입기간 <span class="note">최대 17점</span></label>
+      <select id="f3"></select>
+    </div>
+  </div>
+
+  <div class="guide">
+    <h3>무주택기간은 언제부터 세나요</h3>
+    <p>만 30세가 되는 날부터 셉니다. 다만 만 30세 이전에 혼인했다면 혼인신고일부터 계산합니다. 청약 신청자와 배우자 모두 무주택이어야 하며, 중간에 주택을 소유한 적이 있다면 그 주택을 처분한 날부터 다시 셉니다.</p>
+
+    <h3>부양가족에 누가 들어가나요</h3>
+    <p>같은 주민등록등본에 올라 있는 배우자와 직계존속, 직계비속이 대상입니다. 본인은 포함하지 않습니다.</p>
+    <ul>
+      <li>직계존속(부모·조부모)은 신청자가 세대주이면서 3년 이상 계속 함께 등재되어 있어야 합니다</li>
+      <li>만 30세 이상 미혼 자녀는 1년 이상 같은 등본에 있어야 인정됩니다</li>
+      <li>배우자가 분리세대인 경우 배우자와 배우자 등본상 직계비속도 포함됩니다</li>
+    </ul>
+
+    <h3>통장 가입기간 계산 시 유의할 점</h3>
+    <p>가입한 날부터 계산하며 중간에 납입을 쉬었더라도 가입기간 자체는 이어집니다. 2026년 기준 월 납입 인정 한도는 25만 원입니다. 배우자 통장 가입기간은 절반을 반영해 최대 3점까지 추가로 인정받을 수 있습니다.</p>
+
+    <h3>가점제와 추첨제는 어떻게 나뉘나요</h3>
+    <p>규제지역과 면적에 따라 비율이 달라집니다. 가점이 낮다면 추첨제 비중이 높은 물량을 노리는 편이 현실적입니다. 오산과 화성 등 비규제지역은 규제지역보다 추첨제 비중이 높게 설정되는 경우가 많습니다.</p>
+  </div>
+
+  <div class="cta">
+    <p>점수는 나왔는데 어디에 넣어야 할지 모르겠다면<br>지역과 물량 상황에 맞춰 짚어드립니다.</p>
+    <a href="tel:01076721247">010-7672-1247</a>
+  </div>
+</section>
+
+<!-- 특별공급 소득 -->
+<section id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+
+  <div class="card">
+    <h2>가구 정보를 넣어주세요</h2>
+    <p class="hint">세전 소득 기준입니다. 통장에 찍히는 실수령액이 아닙니다.</p>
+
+    <div class="field">
+      <label for="g1">가구원수 <span class="note">태아 포함</span></label>
+      <select id="g1">
+        <option value="8168429">3인 이하</option>
+        <option value="8802202">4인</option>
+        <option value="9326985">5인</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="g2">세대 월평균소득 <span class="note">세전, 만원 단위</span></label>
+      <input type="number" id="g2" placeholder="예: 750" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label for="g3">맞벌이 여부</label>
+      <select id="g3">
+        <option value="0">외벌이</option>
+        <option value="1">맞벌이</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="verdict" id="verdict">
+    <div class="vline"><span>소득을 입력하면 유형별로 판정합니다.</span></div>
+  </div>
+
+  <div class="guide">
+    <h3>기준 금액은 어디서 나온 숫자인가요</h3>
+    <p>통계청이 발표하는 도시근로자 가구원수별 가구당 월평균소득입니다. 매년 3월경 갱신되며, 입주자 모집공고일 기준 직전 연도 수치가 적용됩니다.</p>
+    <table>
+      <tr><th>가구원수</th><th>월평균소득 100%</th></tr>
+      <tr><td>3인 이하</td><td>8,168,429원</td></tr>
+      <tr><td>4인</td><td>8,802,202원</td></tr>
+      <tr><td>5인</td><td>9,326,985원</td></tr>
+    </table>
+
+    <h3>유형별 적용 비율</h3>
+    <ul>
+      <li>신혼부부 우선공급 — 100% 이하, 맞벌이 120% 이하</li>
+      <li>신혼부부 일반공급 — 140% 이하, 맞벌이 160% 이하</li>
+      <li>다자녀가구 — 120% 이하</li>
+      <li>노부모 부양 — 120% 이하</li>
+    </ul>
+    <p>신혼부부 특별공급은 소득이 기준을 넘더라도 자산 요건을 충족하면 신청할 수 있는 경로가 있습니다. 추첨 물량은 소득 기준을 초과해도 부동산 가액 요건을 맞추면 신청이 가능합니다.</p>
+
+    <h3>자주 하는 실수</h3>
+    <ul>
+      <li>실수령액으로 계산 — 4대보험과 세금을 떼기 전 금액이 기준입니다</li>
+      <li>본인 소득만 계산 — 같은 세대에 등재된 배우자와 직계존비속 소득을 모두 더합니다</li>
+      <li>기준 연도 혼동 — 모집공고일 기준 직전 연도 수치를 씁니다</li>
+    </ul>
+
+    <h3>내 소득은 어떻게 확인하나요</h3>
+    <p>국세청 소득금액증명원을 발급받거나 건강보험료로 역산하는 방법이 있습니다. 상여와 수당을 포함한 연간 총소득을 12로 나눈 금액이 월평균소득입니다.</p>
+  </div>
+
+  <div class="cta">
+    <p>소득 기준을 넘었더라도 방법이 있는 경우가 있습니다.<br>상황을 알려주시면 가능한 경로를 찾아드립니다.</p>
+    <a href="tel:01076721247">010-7672-1247</a>
+  </div>
+</section>
+
+<footer>
+  이 페이지의 계산 결과는 참고용입니다. 실제 청약 자격과 배점은 입주자 모집공고문의 기준을 따르며, 개별 상황에 따라 달라질 수 있습니다. 청약 신청 전 반드시 해당 공고문을 확인하시기 바랍니다.
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+
+  /* ---- 배점표 ---- */
+  var noHouse=[["1년 미만",2]];
+  for(var y=1;y<15;y++){noHouse.push([y+"년 이상 ~ "+(y+1)+"년 미만",2+y*2])}
+  noHouse.push(["15년 이상",32]);
+
+  var family=[];
+  for(var f=0;f<=6;f++){family.push([f===6?"6명 이상":f+"명",5+f*5])}
+
+  var bank=[["6개월 미만",1],["6개월 이상 ~ 1년 미만",2]];
+  for(var b=1;b<15;b++){bank.push([b+"년 이상 ~ "+(b+1)+"년 미만",2+b])}
+  bank.push(["15년 이상",17]);
+
+  function fill(el,arr){
+    arr.forEach(function(o,i){
+      var opt=document.createElement("option");
+      opt.value=o[1];opt.textContent=o[0];
+      el.appendChild(opt);
+    });
+  }
+  fill($("f1"),noHouse);fill($("f2"),family);fill($("f3"),bank);
+
+  function calc(){
+    var a=+$("f1").value,b=+$("f2").value,c=+$("f3").value;
+    $("s1").textContent=a+"점";
+    $("s2").textContent=b+"점";
+    $("s3").textContent=c+"점";
+    $("total").innerHTML=(a+b+c)+'<span>/ 84점</span>';
+  }
+  ["f1","f2","f3"].forEach(function(id){$(id).addEventListener("change",calc)});
+  calc();
+
+  /* ---- 소득 판정 ---- */
+  var types=[
+    {name:"신혼부부 우선공급",single:1.0,dual:1.2},
+    {name:"신혼부부 일반공급",single:1.4,dual:1.6},
+    {name:"다자녀가구",single:1.2,dual:1.2},
+    {name:"노부모 부양",single:1.2,dual:1.2}
+  ];
+
+  function won(n){return Math.round(n).toLocaleString("ko-KR")}
+
+  function judge(){
+    var base=+$("g1").value;
+    var inc=parseFloat($("g2").value);
+    var dual=$("g3").value==="1";
+    var box=$("verdict");
+
+    if(!inc||inc<=0){
+      box.innerHTML='<div class="vline"><span>소득을 입력하면 유형별로 판정합니다.</span></div>';
+      return;
+    }
+    var mine=inc*10000;
+    var html="";
+    types.forEach(function(t){
+      var rate=dual?t.dual:t.single;
+      var cap=base*rate;
+      var pass=mine<=cap;
+      html+='<div class="vline"><span>'+t.name+
+            '<span class="limit">상한 '+won(cap)+'원 · '+Math.round(rate*100)+'%</span></span>'+
+            '<span class="tag '+(pass?"ok":"no")+'">'+(pass?"충족":"초과")+'</span></div>';
+    });
+    box.innerHTML=html;
+  }
+  ["g1","g2","g3"].forEach(function(id){
+    $(id).addEventListener("input",judge);
+    $(id).addEventListener("change",judge);
+  });
+
+  /* ---- 탭 ---- */
+  var ta=$("tab-a"),tb=$("tab-b"),pa=$("panel-a"),pb=$("panel-b");
+  function show(which){
+    var isA=which==="a";
+    ta.setAttribute("aria-selected",isA);
+    tb.setAttribute("aria-selected",!isA);
+    pa.hidden=!isA;pb.hidden=isA;
+  }
+  ta.addEventListener("click",function(){show("a")});
+  tb.addEventListener("click",function(){show("b")});
+})();
+</script>
+</body>
+</html>
